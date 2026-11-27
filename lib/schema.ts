@@ -112,7 +112,7 @@ export function projectSchema(project: Project) {
     description: project.lead,
     inLanguage: "es-GT",
     image: abs(project.coverImage),
-    dateCreated: project.meta.year,
+    dateCreated: project.meta.year || undefined,
     creator: { "@id": ORG_ID },
     author: { "@id": ORG_ID },
     about: project.meta.services,

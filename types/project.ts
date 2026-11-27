@@ -21,6 +21,12 @@ export interface GalleryImage {
   bg?: string;
   /** Opcional: object-position custom (ej. "center top") */
   position?: string;
+  /**
+   * Opcional: video (mp4) que reemplaza a la foto en la galería. Va mudo, en
+   * bucle y solo corre mientras está en pantalla. `src` queda como póster
+   * (lo que se ve mientras carga) y como imagen para listados.
+   */
+  video?: string;
 }
 
 export interface ProjectContextAside {
@@ -52,6 +58,11 @@ export interface Project {
   accent: string;
   /** Imagen principal para el cover full-bleed */
   coverImage: string;
+  /**
+   * Opcional: video (mp4) para la portada del caso. Corre mudo y en bucle
+   * sobre `coverImage`, que queda como póster y como imagen para listados.
+   */
+  coverVideo?: string;
 
   /** Sección Contexto */
   context: {

@@ -18,7 +18,7 @@ interface ProjectHeroProps {
 /* -------------------------------------------------------------------------- */
 
 export function ProjectHero({ project }: ProjectHeroProps) {
-  const { name, meta, lead, coverImage } = project;
+  const { name, meta, lead, coverImage, coverVideo } = project;
 
   return (
     <section className="relative isolate overflow-hidden bg-paper-bone px-[clamp(1rem,3vw,3rem)] pb-[clamp(3rem,6vw,6rem)] pt-[clamp(6.5rem,10vw,9.5rem)]">
@@ -38,10 +38,13 @@ export function ProjectHero({ project }: ProjectHeroProps) {
             <span className="transition-transform group-hover:-translate-x-1">←</span>
             Proyectos
           </Link>
-          <span className="font-mono text-xs uppercase tracking-kicker text-ink-500">
-            Año —{" "}
-            <span className="tabular-nums text-ink-900">{meta.year}</span>
-          </span>
+          {/* Sin año cargado, no se muestra (nada de "Año —" vacío). */}
+          {meta.year ? (
+            <span className="font-mono text-xs uppercase tracking-kicker text-ink-500">
+              Año —{" "}
+              <span className="tabular-nums text-ink-900">{meta.year}</span>
+            </span>
+          ) : null}
         </div>
 
         {/* ── Especialidad (kicker) + nombre ─────────────────────────────── */}
@@ -72,6 +75,21 @@ export function ProjectHero({ project }: ProjectHeroProps) {
             sizes="(max-width: 1280px) 100vw, 1280px"
             className="object-cover"
           />
+          {/* Portada en video: corre muda y en bucle encima del póster. Con
+              "reducir movimiento" se oculta y queda la imagen fija. */}
+          {coverVideo ? (
+            <video
+              src={coverVideo}
+              poster={coverImage}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+            />
+          ) : null}
         </div>
 
         {/* ── Ficha: cliente · rol · sobre el proyecto ───────────────────── */}

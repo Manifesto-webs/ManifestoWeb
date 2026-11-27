@@ -49,7 +49,7 @@ export function ProjectsIndex() {
 /* -------------------------------------------------------------------------- */
 
 function Portada() {
-  const anios = projects.map((p) => p.meta.year).sort();
+  const anios = projects.map((p) => p.meta.year).filter(Boolean).sort();
 
   return (
     <header className="px-[clamp(1rem,3vw,3rem)] pb-[clamp(2rem,5vw,4.5rem)] pt-[clamp(7rem,12vw,11rem)]">

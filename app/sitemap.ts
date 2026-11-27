@@ -37,7 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${SITE.url}/proyectos/${project.slug}`,
-    lastModified: new Date(`${project.meta.year}-01-01`),
+    // Sin año cargado no se inventa una fecha (daría "Invalid Date").
+    ...(project.meta.year ? { lastModified: new Date(`${project.meta.year}-01-01`) } : {}),
     changeFrequency: "yearly",
     priority: 0.8,
   }));

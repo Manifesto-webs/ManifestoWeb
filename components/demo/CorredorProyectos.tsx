@@ -33,9 +33,11 @@ import { projects } from "@/data/projects";
 /*  celular funciona igual sin secuestrar el gesto del dedo.                  */
 /*                                                                            */
 /*  ── Composición (escritorio) ───────────────────────────────────────────    */
-/*  Nombre a la IZQUIERDA, pieza a la DERECHA. La pieza es lo más grande de la  */
-/*  sección y el nombre la acompaña; el eje de la caja está corrido a la        */
-/*  derecha para dejarle la columna izquierda al texto.                        */
+/*  La pieza de frente va un poco a la DERECHA (CENTRO_X) y casi a pantalla   */
+/*  completa, panorámica (ver                                                 */
+/*  ANCHO_VISIBLE), pero sin tocar los bordes: el margen que queda es donde se  */
+/*  ven las vecinas plegándose, que es lo que hace leer la caja como 3D. El    */
+/*  nombre va en una ficha abajo a la izquierda, por encima de la caja.        */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -45,7 +47,7 @@ import { projects } from "@/data/projects";
  * escritorio, y sobre todo no hay que recalcularlo a mano cada vez que cambia
  * el ancho de la lámina. Con ~1.1 se ven solo tres a la vez.
  */
-const FACTOR_ESCRITORIO = 1.08;
+const FACTOR_ESCRITORIO = 1.02;
 const FACTOR_MOVIL = 1.25;
 /** Cuánto se pliega, en grados. 90 la dejaría de canto e invisible. */
 const ANGULO = 72;
@@ -60,6 +62,22 @@ const ANGULO = 72;
 const PROFUNDIDAD = 640;
 /** Perspectiva de la caja. Cuanto más chica, más marcada la fuga. */
 const PERSPECTIVA = 1300;
+/** Cuánto se achica la lámina por estar al fondo de la caja (~0.67). */
+const ESCALA_FONDO = PERSPECTIVA / (PERSPECTIVA + PROFUNDIDAD);
+/** Proporción de la lámina en escritorio: bien panorámica. */
+const ASPECTO = 2.1;
+/**
+ * Ancho que la lámina de frente OCUPA EN PANTALLA (escritorio). El 88% del
+ * ancho, o lo que permita el alto (el 76% del alto, a 2.1:1), lo que sea
+ * menor: casi de borde a borde, pero sin tocarlos, y con lugar arriba y
+ * abajo para las vecinas plegadas. El ancho CSS se divide por ESCALA_FONDO
+ * para compensar lo que achica la profundidad.
+ */
+const ANCHO_VISIBLE = { vw: 0.88, svh: 0.76 * ASPECTO };
+/** Centro horizontal de la caja, en fracción del ancho: apenas a la derecha
+ *  para que la ficha del nombre, abajo a la izquierda, tape lo menos posible. */
+const CENTRO_X = 0.56;
+const ANCHO_VISIBLE_CSS = `min(${ANCHO_VISIBLE.vw * 100}vw, ${ANCHO_VISIBLE.svh * 100}svh)`;
 /**
  * Cuántas pantallas de scroll se le dan a CADA proyecto después del primero.
  * Es la sensibilidad del carrusel: más alto, más despacio y más deliberado.
@@ -278,19 +296,6 @@ export function CorredorProyectos({ id = "corredor" }: CorredorProyectosProps = 
         >
           <AristasDeLaCaja />
 
-          {/* ── Nombre del proyecto de frente — columna IZQUIERDA ──────────
-              Va antes que las piezas en el DOM pero por debajo en z: la caja
-              manda, el nombre acompaña. El ancho se corta antes de que empiece
-              la lámina para que nunca se le monte encima. */}
-          <NombreActivo
-            nombre={projects[frente]?.name ?? ""}
-            slug={projects[frente]?.slug ?? ""}
-            indice={frente}
-            total={projects.length}
-            anio={projects[frente]?.meta.year ?? ""}
-            className="absolute left-[clamp(1.5rem,4vw,4.5rem)] top-1/2 hidden w-[min(32vw,480px)] -translate-y-1/2 lg:block"
-          />
-
           {/* pointer-events-none es CLAVE: las piezas viven en
               translateZ(-640px), así que este contenedor plano queda adelante
               en el eje Z e interceptaría todos los clics. Apagándolo, el clic
@@ -311,19 +316,29 @@ export function CorredorProyectos({ id = "corredor" }: CorredorProyectosProps = 
                    halo) sobre una pieza: es lo que abre un proyecto. */
                 data-cursor="estrella"
                 aria-label={`Ver el proyecto ${p.name}`}
-                /* Láminas más anchas y más grandes que antes (eran 700px de
-                   tope). El eje va centrado en celular y corrido a la derecha
-                   en escritorio (left-[64%]), que es lo que le abre la columna
-                   izquierda al nombre. */
-                className="group absolute left-1/2 top-1/2 block w-[78vw] will-change-transform lg:left-[76%] lg:w-[min(82vw,1120px)]"
-                style={{ opacity: 0, transformStyle: "preserve-3d" }}
+                /* Un poco a la derecha y casi a pantalla completa: el ancho
+                   CSS es el visible (ANCHO_VISIBLE) dividido por lo que la
+                   achica el fondo de la caja. Solo aplica en escritorio: en
+                   celular la sección está oculta y va PortafolioMovil.
+                   will-change-transform se queda: sin él aparecen bandas
+                   blancas al rasterizar la lámina en cada frame. */
+                className="group absolute top-1/2 block will-change-transform"
+                style={{
+                  opacity: 0,
+                  transformStyle: "preserve-3d",
+                  left: `${CENTRO_X * 100}%`,
+                  width: `calc(${ANCHO_VISIBLE_CSS} / ${ESCALA_FONDO.toFixed(4)})`,
+                }}
               >
-                <span className="relative block aspect-[4/3] overflow-hidden bg-ink-900/5 lg:aspect-[16/10]">
+                <span
+                  className="relative block overflow-hidden bg-ink-900/5"
+                  style={{ aspectRatio: String(ASPECTO) }}
+                >
                   <Image
                     src={p.coverImage}
                     alt={p.name}
                     fill
-                    sizes="(max-width: 1023px) 78vw, 1120px"
+                    sizes="88vw"
                     className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
                   />
                   {/* Marco fino oscuro: define la lámina sobre el blanco. */}
@@ -336,7 +351,7 @@ export function CorredorProyectos({ id = "corredor" }: CorredorProyectosProps = 
                     izquierda. */}
                 <span className="mt-2.5 block lg:hidden">
                   <span className="block font-mono text-[0.65rem] uppercase tracking-kicker text-ink-700">
-                    {String(i + 1).padStart(2, "0")} · {p.meta.year}
+                    {[String(i + 1).padStart(2, "0"), p.meta.year].filter(Boolean).join(" · ")}
                   </span>
                   <span className="mt-0.5 block font-display text-[clamp(1.1rem,5.5vw,1.6rem)] font-normal leading-[1.05] tracking-[-0.02em] text-ink-900">
                     {p.name}
@@ -345,6 +360,19 @@ export function CorredorProyectos({ id = "corredor" }: CorredorProyectosProps = 
               </Link>
             ))}
           </div>
+
+          {/* ── Nombre del proyecto de frente — ficha abajo a la izquierda ──
+              Va DESPUÉS de las piezas y con z propio para quedar por encima de
+              la caja (las piezas viven en su propio contexto 3D). Fondo sólido
+              y no un velo sobre la foto: la imagen conserva su color. */}
+          <NombreActivo
+            nombre={projects[frente]?.name ?? ""}
+            slug={projects[frente]?.slug ?? ""}
+            indice={frente}
+            total={projects.length}
+            anio={projects[frente]?.meta.year ?? ""}
+            className="absolute bottom-[clamp(1.25rem,4svh,2.75rem)] left-[clamp(1.25rem,3vw,3.5rem)] z-[2] max-w-[min(38vw,520px)] bg-paper-bone px-[clamp(1.1rem,1.6vw,1.75rem)] py-[clamp(0.9rem,1.4vw,1.4rem)] shadow-[0_10px_40px_-12px_rgba(20,24,28,0.35)]"
+          />
         </div>
       </div>
       </section>
@@ -387,7 +415,7 @@ function PortafolioMovil({ className = "" }: { className?: string }) {
 
               <span className="mt-3 flex items-baseline justify-between gap-4">
                 <span className="font-mono text-[0.7rem] uppercase tracking-kicker tabular-nums text-ink-500">
-                  {String(i + 1).padStart(2, "0")} · {p.meta.year}
+                  {[String(i + 1).padStart(2, "0"), p.meta.year].filter(Boolean).join(" · ")}
                 </span>
                 <span
                   aria-hidden="true"
@@ -411,8 +439,37 @@ function PortafolioMovil({ className = "" }: { className?: string }) {
   );
 }
 
-/** Las cuatro aristas que van de las esquinas de la pantalla al fondo. */
+/**
+ * Las cuatro aristas que van de las esquinas de la pantalla al fondo.
+ * El rectángulo del fondo calza con la lámina de frente, cuyo tamaño en
+ * pantalla depende de la proporción de la ventana (ver ANCHO_VISIBLE): por
+ * eso se recalcula con cada resize, en % del sticky (que mide la pantalla).
+ */
 function AristasDeLaCaja() {
+  const [m, setM] = useState({ x1: 17, x2: 97, y: 14 });
+
+  useEffect(() => {
+    const calcular = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (!vw || !vh) return;
+      const ancho = Math.min(ANCHO_VISIBLE.vw * vw, ANCHO_VISIBLE.svh * vh);
+      const alto = ancho / ASPECTO;
+      setM({
+        x1: Math.max(0, (CENTRO_X - ancho / vw / 2) * 100),
+        x2: Math.min(100, (CENTRO_X + ancho / vw / 2) * 100),
+        y: Math.max(0, ((1 - alto / vh) / 2) * 100),
+      });
+    };
+    calcular();
+    window.addEventListener("resize", calcular);
+    return () => window.removeEventListener("resize", calcular);
+  }, []);
+
+  const { x1, x2 } = m;
+  const y1 = m.y;
+  const y2 = 100 - m.y;
+
   return (
     <svg
       /* El trazo toma el color de `currentColor`: slate sobre el blanco de
@@ -424,20 +481,20 @@ function AristasDeLaCaja() {
       aria-hidden="true"
     >
       <rect
-        x="21"
-        y="13"
-        width="58"
-        height="74"
+        x={x1}
+        y={y1}
+        width={x2 - x1}
+        height={y2 - y1}
         fill="none"
         stroke="currentColor"
         strokeWidth="0.1"
         vectorEffect="non-scaling-stroke"
       />
       {[
-        [0, 0, 21, 13],
-        [100, 0, 79, 13],
-        [0, 100, 21, 87],
-        [100, 100, 79, 87],
+        [0, 0, x1, y1],
+        [100, 0, x2, y1],
+        [0, 100, x1, y2],
+        [100, 100, x2, y2],
       ].map(([x1, y1, x2, y2], i) => (
         <line
           key={i}
@@ -483,7 +540,7 @@ function NombreActivo({
   let orden = 0;
 
   return (
-    <div key={slug} className={`pointer-events-none z-[1] ${className}`}>
+    <div key={slug} className={`pointer-events-none ${className}`}>
       {/* Índice y año: el dato duro que antes vivía en la barra de abajo.
           Acá acompaña al nombre en vez de ocupar una franja propia. */}
       <p
@@ -501,7 +558,7 @@ function NombreActivo({
       <p
         aria-live="polite"
         aria-label={nombre}
-        className="mt-4 m-0 font-display text-[clamp(2rem,3.4vw,3.6rem)] font-normal leading-[1.02] tracking-[-0.035em] text-ink-900 text-balance"
+        className="mt-3 m-0 font-display text-[clamp(1.6rem,2.6vw,2.9rem)] font-normal leading-[1.02] tracking-[-0.035em] text-ink-900 text-balance"
       >
         {palabras.map((palabra, w) => (
           <Fragment key={`${slug}-p${w}`}>
@@ -528,7 +585,7 @@ function NombreActivo({
       {/* La pista de que la lámina abre el proyecto. Discreta: el trabajo ya
           está a la vista, esto solo confirma que se puede entrar. */}
       <p
-        className="mt-6 m-0 inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-kicker text-ink-500 animate-drift-up"
+        className="mt-3 m-0 inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-kicker text-ink-500 animate-drift-up"
         style={{ animationDelay: "260ms" }}
       >
         Ver proyecto

@@ -92,10 +92,57 @@ export function ProjectGallery({ project }: ProjectGalleryProps) {
                 style={{ objectPosition: img.position ?? "center", background: img.bg }}
                 className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
               />
+              {img.video ? <VideoTile src={img.video} position={img.position} /> : null}
             </div>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Video de un tile, encima de su póster (la <Image> de abajo, que se ve
+ * mientras tanto). No descarga nada hasta que el tile se acerca a la
+ * pantalla; ahí recién toma el src. Corre mudo y en bucle solo mientras está
+ * visible y se pausa al salir. Con "reducir movimiento" no se monta: queda
+ * el póster quieto.
+ */
+function VideoTile({ src, position }: { src: string; position?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [activo, setActivo] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setActivo(true);
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={activo ? src : undefined}
+      muted
+      loop
+      playsInline
+      autoPlay
+      preload="none"
+      aria-hidden="true"
+      style={{ objectPosition: position ?? "center" }}
+      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+    />
   );
 }

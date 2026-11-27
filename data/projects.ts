@@ -13,6 +13,48 @@ import type { Project } from "@/types/project";
 
 export const projects: Project[] = [
   {
+    slug: "aruna",
+    name: "Aruna Residencias",
+    // TEXTOS PROVISORIOS: armados solo con lo que muestra el material (nombre,
+    // frase del folleto/web y piezas). Falta el texto real del caso, el año y
+    // el detalle de servicios: completar con los datos del cliente.
+    lead:
+      "Identidad y piezas de lanzamiento para Aruna Residencias: folleto y material audiovisual del proyecto.",
+    meta: {
+      client: "Aruna Residencias",
+      year: "",
+      services: "Identidad · folleto · audiovisual",
+      role: "Diseño de marca",
+    },
+    accent: "#2f3b3d",
+    // Solo mockups (sin fotos de obra). La portada es el video del sitio web;
+    // su .jpg es el póster y la imagen que usan los listados.
+    coverImage: "/projects/aruna/v-web.jpg",
+    coverVideo: "/projects/aruna/v-web.mp4",
+    context: {
+      title: "Espacios que se llenan\nde experiencias.",
+      paragraphs: [
+        "Aruna Residencias se presenta con una marca serena y materiales que hablan de hogar: el folleto y las piezas audiovisuales recorren la ubicación, el respaldo, el proyecto residencial, las amenidades y los acabados.",
+      ],
+      aside: [
+        { label: "Sector", value: "Inmobiliario · residencial" },
+        { label: "Aplicaciones", value: "Folleto · video" },
+      ],
+    },
+    billboard: {
+      lines: ["Espacios que se llenan", "de experiencias."],
+    },
+    gallery: [
+      // Solo mockups en video (mudos, en bucle; el .jpg es el póster).
+      // El del sitio web ya va de portada, así que acá no se repite.
+      { src: "/projects/aruna/v-render.jpg", video: "/projects/aruna/v-render.mp4", label: "Render de habitación", span: "xl" },
+      { src: "/projects/aruna/v-folleto.jpg", video: "/projects/aruna/v-folleto.mp4", label: "Folleto", span: "md" },
+      { src: "/projects/aruna/v-logo.jpg", video: "/projects/aruna/v-logo.mp4", label: "Logotipo animado", span: "md", position: "center 45%" },
+    ],
+    nextSlug: "situa",
+  },
+
+  {
     slug: "situa",
     name: "Expo Sitúa",
     lead:
@@ -245,7 +287,7 @@ export const projects: Project[] = [
       // teléfono reales. El archivo ya no la contiene (ni al descargarlo).
       { src: "/projects/lando/03-tarjeta.png", label: "Sistema · detalle", span: "md" },
     ],
-    nextSlug: "situa",
+    nextSlug: "aruna",
   },
 ];
 

@@ -40,7 +40,7 @@ Cuatro fases. Cada fase cierra una decisión y ninguna avanza sin la anterior.
 ## Casos
 
 ${projects
-  .map((p) => `- [${p.name}](${SITE.url}/proyectos/${p.slug}) (${p.meta.year}) — ${p.lead}`)
+  .map((p) => `- [${p.name}](${SITE.url}/proyectos/${p.slug}) ${p.meta.year ? `(${p.meta.year}) ` : ""}— ${p.lead}`)
   .join("\n")}
 
 ## Enlaces
